@@ -60,6 +60,7 @@ jobs:
           name: fya ${{ steps.package.outputs.version }}
           body: |
             fya Xposed/LSPosed module ${{ steps.package.outputs.version }}.
+            fya is a renamed and expanded derivative of the original FDia module by thiwaK: https://github.com/thiwaK/FDia
 
             - MyDialog app-specific hooks.
             - Generic hardening for Sri Lankan banking/payment and ISP apps (Dialog, SLT-Mobitel, PeoTV, Hutch, Airtel, LankaKonect and 69 banking/finance/payment packages).

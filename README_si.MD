@@ -3,7 +3,8 @@
   <br>
 </div>
 
-fya - යනු thiwaK විසින් නිර්මා ණය කල Xposed මො ඩියුලයකි.
+fya - යනු thiwaK විසින් නිර්මා ණය කල FDia Xposed මො ඩියුලයේ නව නමකින් සහ දිගු කල ප්‍රභේදයකි.
+මුල් FDia ව්‍යාපෘතියේ සහ මූලික කේතයේ සියලුම ප්‍රශංසාව thiwaK සතුය: https://github.com/thiwaK/FDia
 
 
 >[!IMPORTANT]  

@@ -33,6 +33,12 @@ fya is an LSPosed/Xposed module that patches app checks to improve mod/tool comp
   </li>
 </ul>
 
+## Credits
+**fya** is a renamed and expanded derivative of the original **FDia** Xposed module by **thiwaK**.
+
+- Original author and project: **thiwaK** — https://github.com/thiwaK/FDia
+- All credit for the original FDia module, hooks and foundation belongs to thiwaK.
+
 ## Patches
 
 ### MyDialog (`net.omobio.dialogsc`) — 18.3.x to 18.7.3
