@@ -10,8 +10,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Public mirror that still serves de.robv.android.xposed:api:82
+        maven { url 'https://maven.aliyun.com/repository/public' }
         maven { url 'https://api.xposed.info/' }
     }
 }
-rootProject.name = "FDia"
+rootProject.name = "fya"
 include ':app'

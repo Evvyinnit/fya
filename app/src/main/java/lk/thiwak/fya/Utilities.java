@@ -1,4 +1,4 @@
-package lk.thiwak.fdia;
+package lk.thiwak.fya;
 
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
@@ -26,7 +26,7 @@ import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 
 public class Utilities {
-    private static final String TAG = "FDia:Utilities";
+    private static final String TAG = "fya:Utilities";
 
     /**
      * Replace all overloads of methodName in the target class with an empty implementation.

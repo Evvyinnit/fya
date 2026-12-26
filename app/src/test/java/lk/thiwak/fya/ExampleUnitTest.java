@@ -1,4 +1,4 @@
-package lk.thiwak.fdia;
+package lk.thiwak.fya;
 
 import org.junit.Test;
 

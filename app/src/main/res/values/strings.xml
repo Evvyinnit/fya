@@ -1,4 +1,4 @@
 <resources>
-    <string name="module_name">FDia</string>
-    <string name="module_description">Disable debug and root detection in MyDialog</string>
+    <string name="module_name">fya</string>
+    <string name="module_description">Bypass root, Frida, emulator, debugger and integrity checks in MyDialog, Sri Lankan banking/payment apps, and Dialog, SLT-Mobitel, PeoTV, Hutch and Airtel apps</string>
 </resources>

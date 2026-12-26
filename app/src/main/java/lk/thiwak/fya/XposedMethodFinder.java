@@ -1,4 +1,4 @@
-package lk.thiwak.fdia;
+package lk.thiwak.fya;
 
 import android.util.Log;
 
@@ -16,7 +16,7 @@ import java.util.List;
 
 public class XposedMethodFinder {
 
-    private static final String TAG = "FDia:XposedMethodFinder";
+    private static final String TAG = "fya:XposedMethodFinder";
 
     /**
      * Find methods in classPath whose return type and parameter types match the given names.

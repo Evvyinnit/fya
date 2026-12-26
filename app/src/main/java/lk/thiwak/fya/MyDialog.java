@@ -1,4 +1,4 @@
-package lk.thiwak.fdia;
+package lk.thiwak.fya;
 
 import android.content.ContentResolver;
 import android.content.Context;
@@ -23,7 +23,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public class MyDialog {
 
-    private static final String TARGET_PKG = "net.omobio.dialogsc";
+    public static final String TARGET_PKG = "net.omobio.dialogsc";
     private static final String MAIN_ACTIVITY_CLASS_PATH = TARGET_PKG + ".MainActivity";
     private static final String SEC_MGR_CLASS_PATH = TARGET_PKG + ".security.SecurityManager";
     private static final String SEC_VAL_CLASS_PATH = TARGET_PKG + ".security.SecurityValidator";
@@ -31,7 +31,7 @@ public class MyDialog {
     private static final String ROOT_INFO_CLASS_PATH = TARGET_PKG + ".support.lib.RootInfoCallable";
     private static final String INTEGRITY_FACTORY_CLASS_PATH = "com.google.android.play.core.integrity.IntegrityManagerFactory";
     private static final String ROOTBEER_NATIVE_CLASS_PATH = "com.scottyab.rootbeer.RootBeerNative";
-    private static final String TAG = "FDia:MyDialog";
+    private static final String TAG = "fya:MyDialog";
 
     private static final Set<String> HIDDEN_SETTINGS_KEYS = new HashSet<>(Arrays.asList(
             "adb_enabled",
@@ -78,6 +78,9 @@ public class MyDialog {
 
         Utilities utilities = new Utilities();
         ClassLoader cl = lpparam.classLoader;
+
+        // 0. Generic, version-resilient root/frida/debug/package hardening
+        new Hardening(TARGET_PKG).apply(cl);
 
         // 1. Block security & Play Integrity check threads spawned directly by MainActivity
         patchMainActivityThreads(cl);
@@ -140,6 +143,11 @@ public class MyDialog {
                 protected void beforeHookedMethod(MethodHookParam param) {
                     if (MAIN_ACTIVITY_LIFECYCLE_DEPTH.get() <= 0) return;
 
+                    // Security checks use a dedicated Thread subclass (e.g. a.bs0 in 18.7.3).
+                    // Plain helper threads (e.g. install-referrer warm-up) are left alone.
+                    Object threadObj = param.thisObject;
+                    if (threadObj == null || threadObj.getClass() == Thread.class) return;
+
                     StackTraceElement[] stack = Thread.currentThread().getStackTrace();
                     for (int i = 0; i < stack.length - 1; i++) {
                         if ("start".equals(stack[i].getMethodName())) {
@@ -199,20 +207,30 @@ public class MyDialog {
             Log.d(TAG, "IntegrityManagerFactory not found (skipping)");
             return;
         }
+
+        XC_MethodHook skipIntegrity = new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) {
+                Object ctx = param.args.length > 0 ? param.args[0] : null;
+                String ctxClass = ctx != null ? ctx.getClass().getName() : "null";
+                // 18.7.3 passes ReactApplicationContext through IntegrityHelper, so skip for
+                // every context inside the target process instead of only MainActivity.
+                Log.d(TAG, "Skipped Play Integrity request (context=" + ctxClass + ")");
+                param.setThrowable(new RuntimeException("fya: Play Integrity skipped"));
+            }
+        };
+
         try {
-            XposedHelpers.findAndHookMethod(factoryCls, "create", Context.class, new XC_MethodHook() {
-                @Override
-                protected void beforeHookedMethod(MethodHookParam param) {
-                    Object ctx = param.args[0];
-                    if (ctx != null && MAIN_ACTIVITY_CLASS_PATH.equals(ctx.getClass().getName())) {
-                        Log.d(TAG, "Skipped startup Play Integrity check on MainActivity");
-                        param.setThrowable(new RuntimeException("FDia: startup Play Integrity skipped"));
-                    }
-                }
-            });
+            XposedHelpers.findAndHookMethod(factoryCls, "create", Context.class, skipIntegrity);
             Log.d(TAG, "Hooked IntegrityManagerFactory#create");
         } catch (Throwable t) {
-            Log.e(TAG, "Failed to hook IntegrityManagerFactory#create", t);
+            Log.w(TAG, "IntegrityManagerFactory#create hook skipped: " + t);
+        }
+        try {
+            XposedHelpers.findAndHookMethod(factoryCls, "createStandard", Context.class, skipIntegrity);
+            Log.d(TAG, "Hooked IntegrityManagerFactory#createStandard");
+        } catch (Throwable t) {
+            Log.w(TAG, "IntegrityManagerFactory#createStandard hook skipped: " + t);
         }
     }
 
@@ -278,6 +296,13 @@ public class MyDialog {
                 "isSystemTampered"
         };
         for (String name : returnFalseMethods) {
+            utilities.hookBooleanReturn(cl, SEC_MGR_CLASS_PATH, name, false);
+        }
+
+        // 18.7.x private detection helpers (a, c..i return true when something bad is found;
+        // b() is already a constant false and j(Context) is a positive check, so leave those).
+        String[] privateDetectionHelpers = {"a", "c", "d", "e", "f", "g", "h", "i"};
+        for (String name : privateDetectionHelpers) {
             utilities.hookBooleanReturn(cl, SEC_MGR_CLASS_PATH, name, false);
         }
     }

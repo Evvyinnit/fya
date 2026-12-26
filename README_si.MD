@@ -1,9 +1,9 @@
 <div align="center">
-  <h1>FDia Xposed</h1>
+  <h1>fya Xposed</h1>
   <br>
 </div>
 
-FDia - යනු thiwaK විසින් නිර්මා ණය කල Xposed මො ඩියුලයකි.
+fya - යනු thiwaK විසින් නිර්මා ණය කල Xposed මො ඩියුලයකි.
 
 
 >[!IMPORTANT]  
@@ -26,4 +26,4 @@ FDia - යනු thiwaK විසින් නිර්මා ණය කල Xpos
 
 
 ## බාගත කිරීම්
-- **Release build**: [Download](https://github.com/thiwaK/FDia/releases/latest)
+- **Release build**: [Download](https://github.com/Evvyinnit/fya/releases/latest)
